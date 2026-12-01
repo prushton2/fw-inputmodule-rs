@@ -1,10 +1,10 @@
 use crate::InputmoduleCommand;
 
-pub mod simple;
 pub mod pframe;
+pub mod simple;
 
-pub use simple::SimpleMatrix;
 pub use pframe::PFrameMatrix;
+pub use simple::SimpleMatrix;
 
 pub const COLS: usize = 9;
 pub const ROWS: usize = 34;
@@ -18,16 +18,18 @@ pub fn discover<T: LedMatrix>() -> Vec<T> {
     let ports: Vec<serialport::SerialPortInfo> = serialport::available_ports()
         .unwrap_or_default()
         .into_iter()
-        .filter(|e| {
-            match &e.port_type {
-                serialport::SerialPortType::UsbPort(port_info) => {
-                    return port_info.manufacturer == Some("Framework Computer Inc".to_owned()) && port_info.product == Some("LED Matrix Input Module".to_owned())
-                },
-                _ => false
+        .filter(|e| match &e.port_type {
+            serialport::SerialPortType::UsbPort(port_info) => {
+                port_info.manufacturer == Some("Framework Computer Inc".to_owned())
+                    && port_info.product == Some("LED Matrix Input Module".to_owned())
             }
+            _ => false,
         })
         .collect();
 
-    let matrices: Vec<T> = ports.iter().map(|e| T::from_device_label(&e.port_name)).collect();
-    return matrices;
+    let matrices: Vec<T> = ports
+        .iter()
+        .map(|e| T::from_device_label(&e.port_name))
+        .collect();
+    matrices
 }

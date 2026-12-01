@@ -2,12 +2,15 @@ use std::time::Duration;
 
 use serialport::SerialPort;
 
-use crate::{InputmoduleCommand, led_matrix::{COLS, LedMatrix, ROWS}};
+use crate::{
+    InputmoduleCommand,
+    led_matrix::{COLS, LedMatrix, ROWS},
+};
 
 pub struct PFrameMatrix {
     port: Box<dyn SerialPort>,
     framebuffer: [[Option<u8>; ROWS]; COLS],
-    display:     [[u8; ROWS]; COLS],
+    display: [[u8; ROWS]; COLS],
 }
 
 impl PFrameMatrix {
@@ -26,20 +29,21 @@ impl PFrameMatrix {
     }
 
     fn stage_col_if_changed(&mut self, column: usize) {
-        let mut col = self.display[column].clone();
+        let mut col = self.display[column];
         let mut changed = false;
 
-        for i in 0..ROWS {
-            if let Some(new_value) = self.framebuffer[column][i] && new_value != col[i]{
+        for (i, e) in col.iter_mut().enumerate().take(ROWS) {
+            if let Some(new_value) = self.framebuffer[column][i]
+                && new_value != *e
+            {
                 changed = true;
-                col[i] = new_value;
+                *e = new_value;
             }
         }
 
         if changed {
-            
             let mut params = Vec::with_capacity(1 + ROWS);
-            
+
             params.push(column as u8);
             params.extend_from_slice(&col);
 
@@ -50,9 +54,11 @@ impl PFrameMatrix {
             self.framebuffer[column] = [None; ROWS];
         }
     }
-    
+
     pub fn flush_buffer(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        return self.send_command(InputmoduleCommand::FlushCols, &[]).map_err(|e| e.into())
+        self
+            .send_command(InputmoduleCommand::FlushCols, &[])
+            .map_err(|e| e.into())
     }
 }
 
@@ -63,9 +69,9 @@ impl LedMatrix for PFrameMatrix {
             .open()
             .expect("failed to open port");
         Self {
-            port: port,
+            port,
             framebuffer: [[None; ROWS]; COLS],
-            display:     [[0; ROWS]; COLS]
+            display: [[0; ROWS]; COLS],
         }
     }
 

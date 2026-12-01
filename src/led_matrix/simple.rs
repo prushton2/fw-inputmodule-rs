@@ -2,7 +2,10 @@ use std::time::Duration;
 
 use serialport::SerialPort;
 
-use crate::{InputmoduleCommand, led_matrix::{COLS, LedMatrix, ROWS}};
+use crate::{
+    InputmoduleCommand,
+    led_matrix::{COLS, LedMatrix, ROWS},
+};
 
 pub struct SimpleMatrix {
     port: Box<dyn SerialPort>,
@@ -31,9 +34,11 @@ impl SimpleMatrix {
             self.stage_col(col);
         }
     }
-    
+
     pub fn flush_buffer(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        return self.send_command(InputmoduleCommand::FlushCols, &[]).map_err(|e| e.into())
+        self
+            .send_command(InputmoduleCommand::FlushCols, &[])
+            .map_err(|e| e.into())
     }
 
     pub fn draw_bw(&mut self) -> Result<(), Box<dyn std::error::Error>> {
@@ -64,8 +69,9 @@ impl SimpleMatrix {
             bytes.push(0);
         }
 
-
-        return self.send_command(InputmoduleCommand::DrawBW, &bytes).map_err(|e| e.into());
+        self
+            .send_command(InputmoduleCommand::DrawBW, &bytes)
+            .map_err(|e| e.into())
     }
 }
 
@@ -76,8 +82,8 @@ impl LedMatrix for SimpleMatrix {
             .open()
             .expect("failed to open port");
         Self {
-            port: port,
-            framebuffer: [[0; ROWS]; COLS]
+            port,
+            framebuffer: [[0; ROWS]; COLS],
         }
     }
 
