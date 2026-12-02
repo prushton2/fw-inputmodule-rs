@@ -115,6 +115,18 @@ impl SimpleMatrix {
     /// matrices[0].draw_bw();
     /// ```
     pub fn draw_bw(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.draw_bw_threshold(128)
+    }
+
+    /// Operates the same as [draw_bw](Self::draw_bw), except allowing the caller to decide the threshold
+    /// ```no_run
+    /// use fwinputmodule::led_matrix::{discover, SimpleMatrix};
+    /// let mut matrices = discover::<SimpleMatrix>();
+    /// matrices[0].write_buffer(8, 20, 127); // this will be on
+    /// matrices[0].write_buffer(2, 22, 221); // this will also be on
+    /// matrices[0].draw_bw_threshold(32);
+    /// ```
+    pub fn draw_bw_threshold(&mut self, threshold: u8) -> Result<(), Box<dyn std::error::Error>> {
         let mut bytes: Vec<u8> = Vec::with_capacity((ROWS * COLS).div_ceil(8));
         let mut byte: u8 = 0;
         let mut nbits: u32 = 0;
@@ -123,7 +135,7 @@ impl SimpleMatrix {
             for x in 0..COLS {
                 let px = self.framebuffer[x][y]; // [col][row]
 
-                byte = (byte >> 1) | (u8::from(px >= 128) << 7);
+                byte = (byte >> 1) | (u8::from(px >= threshold) << 7);
                 nbits += 1;
 
                 if nbits == 8 {

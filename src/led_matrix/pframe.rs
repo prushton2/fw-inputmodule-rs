@@ -25,6 +25,7 @@ impl PFrameMatrix {
     pub fn write_buffer(&mut self, col: usize, row: usize, brightness: Option<u8>) {
         self.framebuffer[col][row] = brightness;
     }
+    
     /// Acts the same as [write_buffer](Self::write_buffer), however it writes to the entire buffer instead of one LED. This will write to the internal buffer, and won't be visible until staging and flushing the buffer.
     /// ```no_run
     /// use fwinputmodule::led_matrix::{discover, PFrameMatrix};
