@@ -14,18 +14,18 @@ pub struct PFrameMatrix {
 }
 
 impl PFrameMatrix {
-    /// Write a desired LED state to the internal buffer. Any Some(u8) value will signal the [stage_changes](Self::stage_changes) functon that the u8 provided will be the new pixel value. Providing a None will signal that the pixel should not be updated. This will write to the internal buffer, and wont be visible until staging and flushing the buffer.
+    /// Write a desired LED state to the internal buffer. Any Some(u8) value will signal the [stage_changes](Self::stage_changes) function that the u8 provided will be the new pixel value. Providing a None will signal that the pixel should not be updated. This will write to the internal buffer, and won't be visible until staging and flushing the buffer.
     /// ```no_run
     /// use fwinputmodule::led_matrix::{discover, PFrameMatrix};
     /// let mut matrices = discover::<PFrameMatrix>();
     /// matrices[0].write_buffer(2, 3, Some(255)); // turn on all the way
-    /// matrices[0].write_buffer(2, 3, None); // Actually dont do that, leave the LED as is
+    /// matrices[0].write_buffer(2, 3, None); // Actually don't do that, leave the LED as is
     /// matrices[0].write_buffer(2, 2, Some(128)); // turn on halfway
     /// ```
     pub fn write_buffer(&mut self, col: usize, row: usize, brightness: Option<u8>) {
         self.framebuffer[col][row] = brightness;
     }
-    /// Acts the same as [write_buffer](Self::write_buffer), however it writes to the entire buffer instead of one LED. This will write to the internal buffer, and wont be visible until staging and flushing the buffer.
+    /// Acts the same as [write_buffer](Self::write_buffer), however it writes to the entire buffer instead of one LED. This will write to the internal buffer, and won't be visible until staging and flushing the buffer.
     /// ```no_run
     /// use fwinputmodule::led_matrix::{discover, PFrameMatrix};
     /// let mut matrices = discover::<PFrameMatrix>();
@@ -36,7 +36,7 @@ impl PFrameMatrix {
         self.framebuffer = [[value; ROWS]; COLS];
     }
 
-    /// Send all changed columns to the LED Matrix and clears the object's memory of which LEDs to update. It is recommended to follow this function with a call to [flush_buffer](Self::flush_buffer) to ensure that all changes are visible on the LED matrix
+    /// Send all changed columns to the LED Matrix and clear the object's memory of which LEDs to update. It is recommended to follow this function with a call to [flush_buffer](Self::flush_buffer) to ensure that all changes are visible on the LED matrix
     /// ```no_run
     /// use fwinputmodule::led_matrix::{discover, PFrameMatrix};
     /// let mut matrices = discover::<PFrameMatrix>();
@@ -82,7 +82,7 @@ impl PFrameMatrix {
     /// let mut matrices = discover::<PFrameMatrix>();
     /// matrices[0].fill_buffer(Some(22)); // set a dim background
     /// matrices[0].stage_changes();
-    /// matrices[0].flush_buffer(); // Its visible on the LED matrix!
+    /// matrices[0].flush_buffer(); // It's visible on the LED matrix!
     /// ```
     pub fn flush_buffer(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         self

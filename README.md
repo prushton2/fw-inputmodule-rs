@@ -1,5 +1,5 @@
 # fwinputmodule
-A Rust wrapper for the framework 16 input modules. Currently the only supported module is the LED matrix
+A Rust wrapper for the Framework 16 input modules. Currently the only supported module is the LED matrix.
 Read the documentation [here](https://prushton2.github.io/fw-inputmodule-rs)
 
 # LED Matrix
@@ -26,7 +26,7 @@ let matrix = &mut matrices[0];
 
 // Turn column 2 row 3 on full brightness
 matrix.write_buffer(2, 3, 255); 
-// Turn column 1 row 1 off
+// Turn column 2 row 1 off
 matrix.write_buffer(2, 1, 0); 
 ```
 
@@ -36,7 +36,7 @@ use fwinputmodule::led_matrix::{discover, SimpleMatrix};
 let mut matrices: Vec<SimpleMatrix> = discover::<SimpleMatrix>();
 let matrix = &mut matrices[0];
 
-// Any columns that are contain a new brightness will be staged
+// Stage all columns
 matrix.stage_cols();
 // Write the new buffer to the led matrix
 matrix.flush_buffer();
@@ -65,7 +65,7 @@ matrix.draw_bw();
 This command will write either `on` or `off` to each pixel, depending on if the brightness in the buffer is above or below 128. The LED will either be on or off, with no customizable brightness.
 
 ## PFrameMatrix
-[PFrameMatrix](crate::led_matrix::PFrameMatrix) is a slightly optimized version of the simple matrix, only sending changed colums at the cost of slightly more memory usage.
+[PFrameMatrix](crate::led_matrix::PFrameMatrix) is a slightly optimized version of the simple matrix, only sending changed columns at the cost of slightly more memory usage.
 
 To acquire a PFrameMatrix object, call [discover](crate::led_matrix::discover) with the [PFrameMatrix](crate::led_matrix::PFrameMatrix) as a generic.
 ```no_run
@@ -96,7 +96,7 @@ use fwinputmodule::led_matrix::{discover, PFrameMatrix};
 let mut matrices: Vec<PFrameMatrix> = discover::<PFrameMatrix>();
 let matrix = &mut matrices[0];
 
-// We dont want to update row 1 column 1 on the next stage, leave it as is
+// We don't want to update row 0 column 0 on the next stage, leave it as is
 matrix.write_buffer(0, 0, None); 
 ```
 
@@ -106,7 +106,7 @@ use fwinputmodule::led_matrix::{discover, PFrameMatrix};
 let mut matrices: Vec<PFrameMatrix> = discover::<PFrameMatrix>();
 let matrix = &mut matrices[0];
 
-// Any columns that are contain a new brightness will be staged
+// Any columns that contain a new brightness will be staged
 matrix.stage_changes();
 // Write the new buffer to the led matrix
 matrix.flush_buffer();

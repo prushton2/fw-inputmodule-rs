@@ -13,7 +13,7 @@ pub struct SimpleMatrix {
 }
 
 impl SimpleMatrix {
-    /// Write a single pixel to the buffer, providing the column, row, and the desired brightness of the pixel. This will write to the internal buffer, and wont be visible until staging and flushing the buffer
+    /// Write a single pixel to the buffer, providing the column, row, and the desired brightness of the pixel. This will write to the internal buffer, and won't be visible until staging and flushing the buffer
     /// ```no_run
     /// use fwinputmodule::led_matrix::{discover, SimpleMatrix};
     /// let mut matrices = discover::<SimpleMatrix>();
@@ -50,22 +50,22 @@ impl SimpleMatrix {
         }
     }
 
-    /// Clear the buffer by turning off all LEDs. This will write to the internal buffer, and wont be visible until staging and flushing the buffer.
+    /// Clear the buffer by turning off all LEDs. This will write to the internal buffer, and won't be visible until staging and flushing the buffer.
     pub fn clear_buffer(&mut self) {
         self.fill_buffer(0);
     }
 
-    /// Fill the buffer with a set brightness. This will write to the internal buffer, and wont be visible until staging and flushing the buffer.
+    /// Fill the buffer with a set brightness. This will write to the internal buffer, and won't be visible until staging and flushing the buffer.
     pub fn fill_buffer(&mut self, brightness: u8) {
         self.framebuffer = [[brightness; ROWS]; COLS];
     }
 
-    /// Stage a single column, allowing it to be flushed to the LED matrix on the next call to [flush_buffer](Self::flush_buffer). This is useful to help prevent writing no new information to the LED matrix. If you cant be certain which columns have changed, use [stage_cols](Self::stage_cols). If you plan to only use this function, check out [PFrameMatrix](super::PFrameMatrix)
+    /// Stage a single column, allowing it to be flushed to the LED matrix on the next call to [flush_buffer](Self::flush_buffer). This is useful to help prevent writing no new information to the LED matrix. If you can't be certain which columns have changed, use [stage_cols](Self::stage_cols). If you plan to only use this function, check out [PFrameMatrix](super::PFrameMatrix)
     /// ```no_run
     /// use fwinputmodule::led_matrix::{discover, SimpleMatrix};
     /// let mut matrices = discover::<SimpleMatrix>();
     /// matrices[0].write_buffer(8, 20, 221);
-    /// matrices[0].stage_col(0); 
+    /// matrices[0].stage_col(8);
     /// matrices[0].flush_buffer();
     /// ```
     pub fn stage_col(&mut self, col: usize) {
@@ -76,7 +76,7 @@ impl SimpleMatrix {
         let _ = self.send_command(InputmoduleCommand::StageCol, &params);
     }
 
-    /// Stage all columns to the LED Matrix. This function doesnt check if columns have been modified before staging. If you need this functionality, consider using [PFrameMatrix](super::PFrameMatrix)
+    /// Stage all columns to the LED Matrix. This function doesn't check if columns have been modified before staging. If you need this functionality, consider using [PFrameMatrix](super::PFrameMatrix)
     /// ```no_run
     /// use fwinputmodule::led_matrix::{discover, SimpleMatrix};
     /// let mut matrices = discover::<SimpleMatrix>();
