@@ -23,6 +23,33 @@ impl SimpleMatrix {
         self.framebuffer[col][row] = brightness;
     }
 
+    /// Write a 2d grid of brightnesses to the buffer. Provide the coordinates for the top left of the image, and the vector in row major order of values to write. Writing outside the bounds or with a jagged vector is supported, and will not panic.
+    /// ```no_run
+    /// use fwinputmodule::led_matrix::{discover, SimpleMatrix};
+    /// let mut matrices = discover::<SimpleMatrix>();
+    /// 
+    /// let number_2 = vec![
+    ///     vec![255, 255, 255],
+    ///     vec![  0,   0, 255],
+    ///     vec![255, 255, 255],
+    ///     vec![255,   0,   0],
+    ///     vec![255, 255, 255],
+    /// ];
+    /// 
+    /// matrices[0].write_2d(6, 29, &number_2); // put the number 2 in the bottom right corner
+    /// matrices[0].stage_cols();
+    /// matrices[0].flush_buffer();
+    /// ```
+    pub fn write_2d(&mut self, top_left_col: usize, top_left_row: usize, grid: &Vec<Vec<u8>>) {
+        for row in 0..grid.len() {
+            for col in 0..grid[row].len() {
+                if top_left_col + col < COLS && top_left_row + row < ROWS {
+                    self.framebuffer[top_left_col + col][top_left_row + row] = grid[row][col];
+                }
+            }
+        }
+    }
+
     /// Clear the buffer by turning off all LEDs. This will write to the internal buffer, and wont be visible until staging and flushing the buffer.
     pub fn clear_buffer(&mut self) {
         self.fill_buffer(0);
