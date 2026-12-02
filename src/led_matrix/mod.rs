@@ -24,7 +24,7 @@ pub trait LedMatrix {
 pub fn discover<T: LedMatrix>() -> Vec<T> {
     list_ports()
         .iter()
-        .map(|e| T::from_device_label(&e))
+        .map(|e| T::from_device_label(e))
         .collect::<Vec<T>>()
 }
 
