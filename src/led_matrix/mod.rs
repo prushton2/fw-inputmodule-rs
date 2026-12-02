@@ -22,7 +22,21 @@ pub trait LedMatrix {
 /// let matrices = discover::<SimpleMatrix>();
 /// ```
 pub fn discover<T: LedMatrix>() -> Vec<T> {
-    let ports: Vec<serialport::SerialPortInfo> = serialport::available_ports()
+    list_ports()
+        .iter()
+        .map(|e| T::from_device_label(&e))
+        .collect::<Vec<T>>()
+}
+
+/// List ports with an LED Matrix on them, without binding to any port. Useful for assigning matrices to different structs (i.e. one SimpleMatrix, one PFrameMatrix). To bind these to a device, import the trait [LedMatrix] and call [from_device_label](LedMatrix::from_device_label)
+/// ```no_run
+/// use fwinputmodule::led_matrix::{list_ports, LedMatrix, SimpleMatrix, PFrameMatrix};
+/// let ports = list_ports();
+/// let mut simple = SimpleMatrix::from_device_label(&ports[0]);
+/// let mut pframe = PFrameMatrix::from_device_label(&ports[1]);
+/// ```
+pub fn list_ports() -> Vec<String> {
+    serialport::available_ports()
         .unwrap_or_default()
         .into_iter()
         .filter(|e| match &e.port_type {
@@ -32,11 +46,6 @@ pub fn discover<T: LedMatrix>() -> Vec<T> {
             }
             _ => false,
         })
-        .collect();
-
-    let matrices: Vec<T> = ports
-        .iter()
-        .map(|e| T::from_device_label(&e.port_name))
-        .collect();
-    matrices
+        .map(|e| e.port_name)
+        .collect::<Vec<String>>()
 }
