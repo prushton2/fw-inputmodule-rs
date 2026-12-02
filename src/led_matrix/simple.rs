@@ -27,7 +27,7 @@ impl SimpleMatrix {
     /// ```no_run
     /// use fwinputmodule::led_matrix::{discover, SimpleMatrix};
     /// let mut matrices = discover::<SimpleMatrix>();
-    /// 
+    ///
     /// let number_2 = vec![
     ///     vec![255, 255, 255],
     ///     vec![  0,   0, 255],
@@ -35,13 +35,15 @@ impl SimpleMatrix {
     ///     vec![255,   0,   0],
     ///     vec![255, 255, 255],
     /// ];
-    /// 
+    ///
     /// matrices[0].write_2d(6, 29, &number_2); // put the number 2 in the bottom right corner
     /// matrices[0].stage_cols();
     /// matrices[0].flush_buffer();
     /// ```
-    pub fn write_2d(&mut self, top_left_col: usize, top_left_row: usize, grid: &Vec<Vec<u8>>) {
+    pub fn write_2d(&mut self, top_left_col: usize, top_left_row: usize, grid: &[Vec<u8>]) {
+        #[allow(clippy::needless_range_loop)]
         for row in 0..grid.len() {
+            #[allow(clippy::needless_range_loop)]
             for col in 0..grid[row].len() {
                 if top_left_col + col < COLS && top_left_row + row < ROWS {
                     self.framebuffer[top_left_col + col][top_left_row + row] = grid[row][col];
@@ -101,8 +103,7 @@ impl SimpleMatrix {
     /// matrices[0].flush_buffer();
     /// ```
     pub fn flush_buffer(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        self
-            .send_command(InputmoduleCommand::FlushCols, &[])
+        self.send_command(InputmoduleCommand::FlushCols, &[])
             .map_err(|e| e.into())
     }
 
@@ -115,6 +116,18 @@ impl SimpleMatrix {
     /// matrices[0].draw_bw();
     /// ```
     pub fn draw_bw(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.draw_bw_threshold(128)
+    }
+
+    /// Operates the same as [draw_bw](Self::draw_bw), except allowing the caller to decide the threshold
+    /// ```no_run
+    /// use fwinputmodule::led_matrix::{discover, SimpleMatrix};
+    /// let mut matrices = discover::<SimpleMatrix>();
+    /// matrices[0].write_buffer(8, 20, 127); // this will be on
+    /// matrices[0].write_buffer(2, 22, 221); // this will also be on
+    /// matrices[0].draw_bw_threshold(32);
+    /// ```
+    pub fn draw_bw_threshold(&mut self, threshold: u8) -> Result<(), Box<dyn std::error::Error>> {
         let mut bytes: Vec<u8> = Vec::with_capacity((ROWS * COLS).div_ceil(8));
         let mut byte: u8 = 0;
         let mut nbits: u32 = 0;
@@ -123,7 +136,7 @@ impl SimpleMatrix {
             for x in 0..COLS {
                 let px = self.framebuffer[x][y]; // [col][row]
 
-                byte = (byte >> 1) | (u8::from(px >= 128) << 7);
+                byte = (byte >> 1) | (u8::from(px >= threshold) << 7);
                 nbits += 1;
 
                 if nbits == 8 {
@@ -142,8 +155,7 @@ impl SimpleMatrix {
             bytes.push(0);
         }
 
-        self
-            .send_command(InputmoduleCommand::DrawBW, &bytes)
+        self.send_command(InputmoduleCommand::DrawBW, &bytes)
             .map_err(|e| e.into())
     }
 }
