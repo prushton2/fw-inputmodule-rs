@@ -1,6 +1,6 @@
 # fwinputmodule
 A Rust wrapper for the framework 16 input modules. Currently the only supported module is the LED matrix
-
+Read the documentation [here](https://prushton2.github.io/fw-inputmodule-rs)
 
 # LED Matrix
 There are two structs for interacting with the LED matrix, [SimpleMatrix](crate::led_matrix::SimpleMatrix) and [PFrameMatrix](crate::led_matrix::PFrameMatrix).
