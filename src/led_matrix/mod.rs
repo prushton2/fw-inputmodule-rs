@@ -41,8 +41,9 @@ pub fn list_ports() -> Vec<String> {
         .into_iter()
         .filter(|e| match &e.port_type {
             serialport::SerialPortType::UsbPort(port_info) => {
-                port_info.manufacturer == Some("Framework Computer Inc".to_owned())
-                    && port_info.product == Some("LED Matrix Input Module".to_owned())
+                port_info.vid == 0x32AC && port_info.pid == 0x0020
+                // port_info.manufacturer == Some("Framework Computer Inc".to_owned())
+                    // && port_info.product == Some("LED Matrix Input Module".to_owned())
             }
             _ => false,
         })
